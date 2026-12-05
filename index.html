@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>心动三选一：开学篇</title>
+<style>
+  :root{
+    --paper:#faf6ec; --ink:#2b2620; --ink-soft:#5a5245; --line:#e3d9c6;
+    --luran:#c8432b; --shenmo:#2e5f7a; --guyanxi:#8a6d2f; --solo:#4a7a52;
+    --accent:#b8892e;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Noto Serif SC","Songti SC","STSong",serif; line-height:1.9;}
+  .wrap{max-width:560px; margin:0 auto; padding:20px 20px 48px;}
+  header{text-align:center; padding:18px 0 6px;}
+  header .kicker{font-size:12px; letter-spacing:.35em; color:var(--accent);}
+  header h1{font-size:26px; margin:8px 0 4px; font-weight:700;}
+  header .sub{font-size:13px; color:var(--ink-soft);}
+  .progress{height:3px; background:var(--line); border-radius:2px; margin:16px 0 4px; overflow:hidden;}
+  .progress>i{display:block; height:100%; width:0; background:var(--accent); transition:width .4s;}
+  .pmeta{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft);}
+  .hearts{display:flex; gap:14px; justify-content:center; margin:10px 0 2px; font-size:13px;}
+  .hearts span b{font-weight:700;}
+  .chapter{margin-top:22px; font-size:13px; letter-spacing:.25em; color:var(--accent); text-align:center;}
+  .scene-title{text-align:center; font-size:19px; font-weight:700; margin:6px 0 14px;}
+  .story p{margin:0 0 14px; font-size:16.5px; text-align:justify;}
+  .story p.dialog{padding-left:1em; border-left:2px solid var(--line);}
+  .choices{margin-top:20px; display:flex; flex-direction:column; gap:10px;}
+  .choices button{font:inherit; font-size:15.5px; text-align:left; padding:13px 16px;
+    background:#fffdf7; border:1px solid var(--line); border-radius:10px; cursor:pointer; color:var(--ink);}
+  .choices button:active{background:#f3ead6;}
+  .choices button .tag{color:var(--accent); margin-right:8px;}
+  .next{margin-top:22px; text-align:center;}
+  .next button{font:inherit; font-size:15px; padding:11px 34px; border-radius:999px;
+    border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer;}
+  .startbox{margin-top:26px; text-align:center;}
+  .startbox input{font:inherit; font-size:16px; padding:10px 14px; width:70%; max-width:300px;
+    border:1px solid var(--line); border-radius:8px; background:#fffdf7; text-align:center;}
+  .startbox button{font:inherit; margin-top:16px; font-size:16px; padding:12px 42px; border-radius:999px;
+    border:none; background:var(--ink); color:var(--paper); cursor:pointer;}
+  .cast{display:flex; gap:10px; margin-top:26px;}
+  .cast>div{flex:1; border:1px solid var(--line); border-radius:10px; padding:12px 10px; background:#fffdf7; text-align:center;}
+  .cast .dot{width:34px; height:34px; border-radius:50%; margin:0 auto 8px;}
+  .cast b{display:block; font-size:15px;}
+  .cast small{color:var(--ink-soft); font-size:12px; line-height:1.5; display:block;}
+  .ending-card{margin-top:24px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#fffdf7;}
+  .ending-card .band{padding:22px 18px 14px; color:#fff; text-align:center;}
+  .ending-card .band .ename{font-size:21px; font-weight:700;}
+  .ending-card .band .who{font-size:13px; opacity:.9; margin-top:4px;}
+  .ending-card .body{padding:18px;}
+  .ending-card .quote{font-size:17px; text-align:center; margin:4px 0 12px;}
+  .ending-card .meta{display:flex; justify-content:space-between; font-size:13px; color:var(--ink-soft);
+    border-top:1px dashed var(--line); padding-top:12px;}
+  .ending-card .lastline{text-align:center; font-size:15px; margin-top:12px; color:var(--accent);}
+  .actions{margin-top:20px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .actions button{font:inherit; font-size:14.5px; padding:10px 22px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--accent); background:transparent; color:var(--accent);}
+  .actions button.primary{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+  footer{margin-top:34px; text-align:center; font-size:12px; color:var(--ink-soft);}
+  .fade{animation:fade .45s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">校园恋爱互动小说</div>
+    <h1>心动三选一：开学篇</h1>
+    <div class="sub">开学第一周，你会走向谁？</div>
+  </header>
+  <div class="progress"><i id="pbar"></i></div>
+  <div class="pmeta"><span id="pstep">序章之前</span><span id="pcount"></span></div>
+  <div class="hearts" id="hearts" style="display:none"></div>
+  <main id="app"></main>
+  <footer>单局约 8–12 分钟 · 18 个选择点 · 4 个结局</footer>
+</div>
+<script>
+const LEADS={
+  luran:{name:"陆燃",color:"var(--luran)",hex:"#c8432b",desc:"大三 · 篮球队长<br>阳光直球，嘴上痞、手上稳",ending:"球场边的告白",quote:"“那把伞，我多带了一个学期。”"},
+  shenmo:{name:"沈默",color:"var(--shenmo)",hex:"#2e5f7a",desc:"大一 · 学霸同桌<br>话少，记得你随口提过的每一件事",ending:"图书馆的最后一排",quote:"“笔记里为你留的那一页，你终于翻到了。”"},
+  guyanxi:{name:"顾言蹊",color:"var(--guyanxi)",hex:"#8a6d2f",desc:"大二 · 话剧社社长<br>广播站台柱，温柔会撩",ending:"谢幕后的独白",quote:"“广播里那首歌，一直是点给你的。”"},
+  solo:{name:"一个人",color:"var(--solo)",hex:"#4a7a52",ending:"一个人的精彩",quote:"“不恋爱，也很精彩——这个秋天属于我自己。”"}
+};
+const S={name:"你",score:{luran:0,shenmo:0,guyanxi:0},locked:null,solo:0,slow:false,step:0,choice17:null,lastLine:""};
+function topLead(){let k="luran";for(const x of["shenmo","guyanxi"])if(S.score[x]>S.score[k])k=x;return k;}
+function secondScore(){const v=Object.values(S.score).sort((a,b)=>b-a);return v[1];}
+function meets(k){return S.score[k]>=45 && S.score[k]-secondScore()>=5;}
+function fx(o){for(const k in o)S.score[k]+=o[k];}
+function fxTop(n){S.score[topLead()]+=n;}
+const P=(t,cls)=>({t,cls});
+const SCENES=[
+{ch:"序章 · 开学日",title:"校门口的三个人",paras:[
+ "你拖着行李箱冲进校门的时候，离新生报到截止只剩十分钟。",
+ "然后你就撞上了一个人。",
+ "书散了一地。你低头，看见一本《高等数学》和一本写满字的笔记本摊在银杏叶上；再抬头，对上一双安静的眼睛。",
+ "“对不起对不起——”",
+ "他没说话，蹲下来，一本一本把书捡起来，拍掉上面的叶子，递给你一半。"],
+ choice:{opts:[
+  {label:"立刻蹲下帮他捡",run:()=>fx({shenmo:8})},
+  {label:"先道歉再捡",run:()=>fx({shenmo:5})},
+  {label:"愣在原地",run:()=>{}}]},
+ after:["“同学，你的书。”他把笔记本递过来的时候，你看见扉页上两个字：沈默。",
+ "你还没来得及说谢谢，身后一只手扶住了你的肩膀。",
+ "“新生吧，跑错楼了。”声音里带着笑，“报到处在前面那栋，白色那栋，不是这栋。”",
+ "你回头，是个穿红色校队外套的男生，脖子上挂着哨子，单手转着篮球。"]},
+{ch:"序章 · 开学日",title:"跑错楼了",paras:[],
+ choice:{opts:[
+  {label:"“学长，你怎么知道我是新生？”",run:()=>fx({luran:8})},
+  {label:"“谢谢学长……我叫××”",run:()=>fx({luran:5})},
+  {label:"红着脸跑开",run:()=>fx({luran:3})}]},
+ after:["“因为老生不会在开学第一天跑这么快。”他笑起来，露出一颗虎牙，“去吧，再晚就真迟到了。”",
+ "你拖着箱子跑出去两步，又被广播叫住了。",
+ "“失物招领——有同学丢了一张学生卡，姓名××，请到广播站领取。”",
+ "念名字的人声音很好听，慢条斯理的，像在念一句台词。"]},
+{ch:"序章 · 开学日",title:"广播里的名字",paras:[],
+ choice:{opts:[
+  {label:"抬头认真听",run:()=>fx({guyanxi:8})},
+  {label:"小声吐槽“怎么连这个都播”",run:()=>fx({guyanxi:5})},
+  {label:"赶紧去领学生卡",run:()=>{}}]},
+ after:["你站在银杏大道中间，忽然觉得：开学第一天，好像已经认识了三个人。",
+ "一个帮你捡书的，一个扶了你一把的，一个在广播里念了你名字的。",
+ "你还不知道，这三件事，都会在校庆那天收回来。"]},
+{ch:"第一章 · 军训",title:"太阳一点面子都不给",paras:[
+ "军训第三天，太阳一点面子都不给。",
+ "你站在队伍里，眼前开始发晕。教官的口令忽远忽近，你数着自己的呼吸，一、二、三——"],
+ choice:{opts:[
+  {label:"咬牙撑住",run:()=>fx({luran:5})},
+  {label:"蹲下缓一缓",run:()=>fx({shenmo:5})},
+  {label:"回头看一眼队伍",run:()=>fx({guyanxi:5})}]},
+ after:["不管你选了什么，总有一个人先发现你不对劲。",
+ "如果是陆燃，他会在教官开口之前，先一步把你扶到树荫下，拧开一瓶水递过来：“喝慢点，没人跟你抢。”",
+ "如果是沈默，他会从口袋里摸出一盒藿香正气水，什么都不说，只把说明书那一面朝向你。",
+ "如果是顾言蹊，你会在休息时听见广播里换了一条通知：“请各连队注意防暑降温，操场边已备好绿豆汤。”——那声音你听过，开学第一天，他念过你的名字。"]},
+{ch:"第一章 · 军训",title:"有人递水",paras:[],
+ choice:{opts:[
+  {label:"接过陆燃的水",run:()=>fx({luran:8})},
+  {label:"接过沈默的藿香正气水",run:()=>fx({shenmo:8})},
+  {label:"听广播里换掉的解暑通知",run:()=>fx({guyanxi:8})}]},
+ after:["晚上回宿舍，你收到一条陌生号码的消息：",
+ "“今天辛苦了。军训还有四天，撑住。”",
+ "没有署名。你盯着这行字看了很久。"]},
+{ch:"第一章 · 军训",title:"没有署名的消息",paras:[],
+ choice:{opts:[
+  {label:"回“你是谁？”",run:()=>fx({guyanxi:5})},
+  {label:"回“谢谢，你也是”",run:()=>fx({luran:3,shenmo:3,guyanxi:3})},
+  {label:"不回，先睡觉",run:()=>{}}]},
+ after:["窗外的操场安静下来，明天太阳照常升起。",
+ "而你开始有点好奇：给你发消息的，会是他们中的哪一个？"]},
+{ch:"第二章 · 开学第一周",title:"救个场？",paras:[
+ "军训结束的第二天，辅导员在群里发了一条通知：迎新晚会缺一个报幕的，节目单上还空着一个名额。",
+ "你本来只想坐在台下鼓掌的。",
+ "结果中午在食堂，你刚端起餐盘，话剧社的招新摊位前就有人朝你招手——是顾言蹊。他手里拿着一沓节目单，笑得像早就等在那里。",
+ "“救个场？”他把节目单推过来，“就报个幕，念几句话，不用上台表演。”",
+ "你还没想好怎么拒绝，手机又震了一下。学生会群里也在找人：晚会缺一个递道具的，缺一个对词的，缺一个搬东西的。",
+ "开学第一周，你忽然成了全校最忙的新生。"],
+ choice:{opts:[
+  {label:"硬着头皮上",run:()=>fx({guyanxi:5})},
+  {label:"先找人帮忙对词",run:()=>fx({shenmo:5})},
+  {label:"躲去后台",run:()=>fx({luran:3})}]},
+ after:[]},
+{ch:"第二章 · 开学第一周",title:"排练厅 · 陆燃",paras:[
+ "下午的排练厅，陆燃正在带人排一个篮球主题的开场节目。他看见你进来，眼睛一亮，把手里的篮球往胳膊下一夹。",
+ "“来得正好，帮我对一下词。”他把一张皱巴巴的台词纸塞给你，“就这一段，我总抢词。”",
+ "你低头一看，那段词只有三行，他却能抢出五种错法。",
+ "排练了两遍，他第三次抢在你前面念出你的台词，然后自己先笑场了：“你看，我就说我抢词。”",
+ "你看着他那张理直气壮的脸，忽然很想知道——他到底是真的记不住，还是故意的。"],
+ choice:{opts:[
+  {label:"直接抢回来",run:()=>fx({luran:8})},
+  {label:"由着他，笑着听",run:()=>fx({luran:5})},
+  {label:"让他教你",run:()=>fx({luran:5})}]},
+ after:["不管你选了什么，他最后都会把那张台词纸折好，放进你的手里。",
+ "“拿着，明天上台前再看一眼。”他顿了顿，补充了一句，“别紧张，台下黑压压一片，其实谁也看不清谁。”",
+ "你捏着那张纸走出排练厅，上面除了台词，还有一行他随手写的小字：“报幕别跑调，跑调了我请你喝水。”"]},
+{ch:"第二章 · 开学第一周",title:"深夜自习室 · 沈默",paras:[
+ "晚上十点，自习室只剩最后一排的灯还亮着。",
+ "你抱着高数作业坐下来，才发现对面坐着沈默。他面前摊着三本书，笔记本翻到某一页，上面密密麻麻全是字。",
+ "“这道题，你上次问过。”他头也不抬，把笔记本推过来，“我写了两种解法，你看哪种顺眼。”",
+ "你愣了一下——上次问他题，是军训第一天午休时随口提的，你自己都忘了。",
+ "他推过来的那一页，页角折了起来。你翻开，里面夹着一张军训日程表，上面用铅笔圈出了每天的休息时间。"],
+ choice:{opts:[
+  {label:"认真看，问他这道题",run:()=>fx({shenmo:8})},
+  {label:"小声说“你字真好看”",run:()=>fx({shenmo:5})},
+  {label:"把自己的零食分他一半",run:()=>fx({shenmo:8})}]},
+ after:["不管你选了什么，他都会在你起身要走的时候，轻轻说一句：“明天同一时间，我还在这儿。”",
+ "你走到自习室门口回头看他，他已经低头继续写字了，好像刚才那句话只是随口一说。",
+ "可你记得，他说这句话的时候，耳根有一点红。"]},
+{ch:"第二章 · 开学第一周",title:"彩排后的天台 · 顾言蹊",paras:[
+ "彩排结束，天台的风有点凉。",
+ "顾言蹊靠在栏杆上，手里拿着一卷剧本，正在看明天的报幕词。你走过去，他把剧本卷成筒，轻轻敲了敲你的肩膀。",
+ "“紧张吗？”他问。",
+ "你想说不紧张，但心跳已经先一步出卖了你。"],
+ choice:{opts:[
+  {label:"“有一点，你呢？”",run:()=>fx({guyanxi:8})},
+  {label:"“不紧张，有你在”",run:()=>fx({guyanxi:5})},
+  {label:"转移话题聊明天的天气",run:()=>{}}]},
+ after:["不管你选了什么，他都会笑一笑，然后把剧本递给你。",
+ "“报幕词我改了一版，”他说，“把你的名字放在了最后——压轴，懂吗？”",
+ "你接过剧本，上面你的名字后面画了一颗小小的星星。",
+ "“明天晚上，台下会很黑，”他看着远处的灯光说，“但你只要记得，报幕的时候抬头看一眼最后一排——那里有人给你留了掌声。”",
+ "你不知道他说的是谁。直到走下天台，你才想起来：军训那晚那条没有署名的消息，也是这个语气。"]},
+{ch:"第二章 · 开学第一周",title:"误会",paras:[
+ "晚会前一天，你忽然发现了一件事。",
+ "陆燃给全队递水的时候，笑得和给你递水时一模一样；沈默给所有人讲题，耐心程度和给你讲题时分毫不差；顾言蹊对谁都温柔，见谁都是一句“辛苦了”。",
+ "原来他对别人，也这么好。",
+ "你站在排练厅门口，心里那点刚冒头的心动，忽然卡在了半空。"],
+ choice:{opts:[
+  {label:"直接问他",run:()=>fxTop(5)},
+  {label:"憋在心里，冷他一天",run:()=>fxTop(-5)},
+  {label:"问问身边的朋友",run:()=>{}}]},
+ after:["不管你选了什么，那天晚上你都会收到一条消息。",
+ "如果是你直接问了他，他会回得很认真：“对别人好是习惯，对你好——是另外一回事。”",
+ "如果你冷了他一天，他第二天会把那把伞、那本笔记、或者那张改过的报幕词放在你的桌上，什么都不解释，只等你自己想明白。",
+ "如果你去问了朋友，朋友会告诉你：“他对谁都好是真的，但他只对你一个人，记得你随口说过的话。”"]},
+{ch:"第二章 · 开学第一周",title:"冷静下来后",paras:[],
+ choice:{opts:[
+  {label:"去找他问清楚",run:()=>fxTop(5)},
+  {label:"写一封不发出去的信",run:()=>{}},
+  {label:"先睡一觉再说",run:()=>{}}]},
+ after:["你合上手机，忽然想通了：心动这件事，本来就不是比谁对你更好，而是比谁记得你。",
+ "而你心里，已经有了一个名字。"]},
+{ch:"第三章 · 校庆日",title:"三样东西",paras:[
+ "校庆日，银杏大道上挂满了灯。",
+ "你站在开学第一天撞上沈默的那个路口，忽然发现：那天以为的三个偶然，其实没有一个是偶然。",
+ "你手里有三样东西——一把伞、一本笔记、一首广播里的歌。你今天要做的，就是去找它们各自的主人。"],
+ choice:{opts:[
+  {label:"先去找那把伞的主人",run:()=>{fx({luran:10});S.locked="luran";}},
+  {label:"翻开笔记被折角的那一页",run:()=>{fx({shenmo:10});S.locked="shenmo";}},
+  {label:"去广播站门口等他",run:()=>{fx({guyanxi:10});S.locked="guyanxi";}}]},
+ after:["不管你选了哪一样，答案都会在同一天揭开：",
+ "伞：那把伞是陆燃的。开学那天他怕你淋雨，故意多带了一把，结果一个学期都没下雨——他就一直带到了校庆。",
+ "笔记：那一页是沈默提前为你留的。开学第一天你撞翻他的书之前，他已经在那一页上写好了你的名字，旁边一行小字：“她问的那道题，再讲一遍。”",
+ "广播：那首歌是顾言蹊点给你的。开学第一天广播里念出你的名字不是失物招领的巧合——那首歌，他从开学第一天就点了，你一直没发现。",
+ "你站在银杏大道中间，忽然觉得：开学第一天，好像已经认识了三个人。",
+ "而今天，你终于要走向其中的一个。"]},
+{ch:"第三章 · 校庆日",title:"晚会之后",paras:[
+ "校庆晚会结束，人群慢慢散去。",
+ "他向你走来。"],
+ choice:{opts:[
+  {label:"站在原地等他开口",run:()=>fx({[S.locked]:8})},
+  {label:"先开口叫他的名字",run:()=>fx({[S.locked]:8})},
+  {label:"转身想跑，被他叫住",run:()=>fx({[S.locked]:5})}]},
+ after:["不管你选了什么，他都会在你面前站定，然后问你一句话：",
+ "“开学第一天，你还记得吗？”"]},
+{ch:"第三章 · 校庆日",title:"你还记得吗",paras:[],
+ choice:{opts:[
+  {label:"“记得，你扶了我一把”",run:()=>pick15("luran")},
+  {label:"“记得，有人帮我捡书”",run:()=>pick15("shenmo")},
+  {label:"“记得，广播里念了我的名字”",run:()=>pick15("guyanxi")}]},
+ after:["你说出答案的那一刻，他笑了。",
+ "“那就好，”他说，“因为我从那天起，就一直在等今天。”"]},
+{ch:"终章 · 抉择",title:"只剩一个问题",paras:[
+ "灯还亮着，银杏叶落在你们两个人中间。",
+ "他看着你，你看着他。开学第一天到今天，所有的选择，走到这一步，只剩下一个问题。"],
+ choice:{opts:[
+  {label:"接受",run:()=>{}},
+  {label:"“再给我一点时间”",run:()=>{S.slow=true;}},
+  {label:"笑着跑开",run:()=>{S.solo+=10;}}]},
+ after:["如果你接受，他会把那把伞、那本笔记、或者那张改过的报幕词，轻轻放进你的手里。",
+ "如果你说“再给我一点时间”，他会点点头：“好，我等你——反正从开学第一天，我就已经等了一个学期了。”",
+ "如果你笑着跑开，他也不会追，只是在你身后喊一句：“跑慢点，别撞到人了！”——和开学第一天，一模一样。"]},
+{ch:"终章 · 抉择",title:"好感分散的时候",paras:["可是心动有时候不讲道理。走到这一步，你最想选的，是——"],
+ choice:{opts:[
+  {label:"选心动值最高的人",run:()=>{S.choice17="top";}},
+  {label:"谁也不选",run:()=>{S.choice17="solo";}},
+  {label:"把决定交给骰子",run:()=>{S.choice17="dice";}}]},
+ after:[]},
+{ch:"终章 · 尾声",title:"最后一句话",paras:["校庆的灯一盏一盏暗下去。离开之前，你想说的最后一句话是——"],
+ choice:{opts:[
+  {label:"“开学快乐”",run:()=>{S.lastLine="开学快乐";}},
+  {label:"“明天见”",run:()=>{S.lastLine="明天见";}},
+  {label:"“这只是开始”",run:()=>{S.lastLine="这只是开始";}}]},
+ after:["你说出最后一句话的时候，校庆的灯一盏一盏暗下去。",
+ "而你的故事，才刚刚开始。"]}
+];
+function pick15(k){
+  if(k===S.locked){S.score[k]+=8;}
+  else{S.score[k]+=3; if(S.score[k]>S.score[S.locked])S.score[k]=S.score[S.locked];}
+}
+const ENDINGS={
+ luran:{title:"球场边的告白",text:"他把那把伞还给你。“开学那天你跑太快了，我怕你淋雨，就多带了一把。结果一个学期都没下雨。”你接过伞，伞柄上还留着他的温度。他挠了挠头，笑出一颗虎牙：“下次下雨，你就不用跑了——我陪你慢慢走。”"},
+ shenmo:{title:"图书馆的最后一排",text:"他翻开笔记本，被折角的那一页上写着你的名字，旁边一行小字：“她问的那道题，再讲一遍。”你抬头看他，他推了推眼镜，耳根又红了：“以后你问的题，我都先写好答案，再等你来问。”"},
+ guyanxi:{title:"谢幕后的独白",text:"后台只剩你们两个人。他说：“广播站那首歌，是点给你的。开学第一天就点了，你一直没发现。”他把那卷剧本递给你，上面你的名字后面画着一颗星星：“以后每一场，我都把星星画在你名字后面。”"},
+ solo:{title:"一个人的精彩",text:"你谁也没选。社团、奖学金、还有你自己的名字——这个秋天，你一个人也过得发光。走出校庆晚会的时候，你回头看了一眼银杏大道，轻轻说了一句：“开学快乐。”"}
+};
+function decideEnding(){
+  if(S.choice17==="solo")return "solo";
+  if(S.choice17==="dice"){const ks=["luran","shenmo","guyanxi","solo"];return ks[Math.floor(Math.random()*4)];}
+  const cand=S.locked||topLead();
+  if(meets(cand))return cand;
+  if(S.choice17==="top")return topLead();
+  if(S.solo>=10)return "solo";
+  return "solo";
+}
+const app=document.getElementById('app');
+function esc(s){return s.replace(/××/g,S.name);}
+function heartsHTML(){
+  return ["luran","shenmo","guyanxi"].map(k=>`<span style="color:${LEADS[k].hex}">♥ ${LEADS[k].name} <b>${S.score[k]}</b></span>`).join("");
+}
+function renderStart(){
+  document.getElementById('pstep').textContent="开学之前";
+  document.getElementById('pcount').textContent="";
+  document.getElementById('pbar').style.width="0%";
+  app.innerHTML=`<div class="fade">
+   <div class="story">
+    <p>你拖着行李箱冲进校门的时候，离新生报到截止只剩十分钟。</p>
+    <p>开学第一周，你会撞上三个人：一个帮你捡书，一个扶你一把，一个在广播里念你的名字。</p>
+    <p>18 次选择之后，你会走向其中一个——或者，走向你自己。</p>
+   </div>
+   <div class="cast">
+     ${["luran","shenmo","guyanxi"].map(k=>`<div><div class="dot" style="background:${LEADS[k].hex}"></div><b>${LEADS[k].name}</b><small>${LEADS[k].desc}</small></div>`).join("")}
+   </div>
+   <div class="startbox">
+     <input id="pname" maxlength="6" placeholder="输入你的名字（可留空）">
+     <br><button id="startBtn">开始开学第一天</button>
+   </div></div>`;
+  document.getElementById('startBtn').onclick=()=>{
+    const v=document.getElementById('pname').value.trim();
+    if(v)S.name=v;
+    document.getElementById('hearts').style.display="flex";
+    renderScene(0);
+  };
+}
+function renderScene(i){
+  const sc=SCENES[i];
+  S.step=i;
+  document.getElementById('pstep').textContent=sc.ch;
+  document.getElementById('pcount').textContent=`选择 ${i+1} / 18`;
+  document.getElementById('pbar').style.width=((i)/18*100)+"%";
+  document.getElementById('hearts').innerHTML=heartsHTML();
+  let html=`<div class="fade"><div class="chapter">${sc.ch}</div><div class="scene-title">${sc.title}</div><div class="story">`;
+  html+=sc.paras.map(p=>`<p>${esc(p)}</p>`).join("");
+  html+=`</div><div class="choices">`;
+  sc.choice.opts.forEach((o,idx)=>{html+=`<button data-i="${idx}"><span class="tag">${"①②③"[idx]}</span>${esc(o.label)}</button>`;});
+  html+=`</div></div>`;
+  app.innerHTML=html;
+  window.scrollTo({top:0,behavior:"smooth"});
+  app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{
+    sc.choice.opts[+b.dataset.i].run();
+    renderAfter(i);
+  });
+}
+function renderAfter(i){
+  const sc=SCENES[i];
+  document.getElementById('pbar').style.width=((i+1)/18*100)+"%";
+  document.getElementById('hearts').innerHTML=heartsHTML();
+  let html=`<div class="fade"><div class="chapter">${sc.ch}</div><div class="scene-title">${sc.title}</div><div class="story">`;
+  html+=sc.after.map(p=>`<p>${esc(p)}</p>`).join("");
+  html+=`</div><div class="next"><button id="nextBtn">${i===SCENES.length-1?"看看你的结局":"继续"}</button></div></div>`;
+  app.innerHTML=html;
+  window.scrollTo({top:0,behavior:"smooth"});
+  document.getElementById('nextBtn').onclick=()=>{
+    if(i===SCENES.length-1)renderEnding();
+    else renderScene(i+1);
+  };
+}
+function renderEnding(){
+  const k=decideEnding();
+  const e=ENDINGS[k], L=LEADS[k];
+  document.getElementById('pstep').textContent="终章 · 结局";
+  document.getElementById('pcount').textContent="18 / 18";
+  document.getElementById('pbar').style.width="100%";
+  document.getElementById('hearts').innerHTML=heartsHTML();
+  const scoreLine=k==="solo"?"心动值 ♥ ——":`心动值 ♥ ${S.score[k]}`;
+  const slowNote=(S.slow&&k!=="solo")?`<p style="text-align:center;color:var(--ink-soft);font-size:13px">（慢热版：他说，他等你。）</p>`:"";
+  app.innerHTML=`<div class="fade">
+   <div class="chapter">结局</div>
+   <div class="scene-title">${L.name==="一个人"?"":L.name+"线"}《${e.title}》</div>
+   <div class="story"><p>${esc(e.text)}</p>${slowNote}</div>
+   <div class="ending-card" id="card">
+     <div class="band" style="background:${L.hex}">
+       <div class="ename">《${e.title}》</div>
+       <div class="who">${S.name} 的开学第一周</div>
+     </div>
+     <div class="body">
+       <div class="quote">${L.quote}</div>
+       <div class="meta"><span>${scoreLine}</span><span>心动三选一：开学篇</span></div>
+       <div class="lastline">“${S.lastLine}”</div>
+     </div>
+   </div>
+   <div class="actions">
+     <button class="primary" id="saveBtn">保存结局卡</button>
+     <button id="againBtn">再玩一次</button>
+   </div>
+   <p style="text-align:center;font-size:12.5px;color:var(--ink-soft);margin-top:14px">本局心动值：陆燃 ${S.score.luran} · 沈默 ${S.score.shenmo} · 顾言蹊 ${S.score.guyanxi}${S.locked?" · 锁定线："+LEADS[S.locked].name:""}</p>
+  </div>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+  document.getElementById('againBtn').onclick=()=>location.reload();
+  document.getElementById('saveBtn').onclick=()=>saveCard(k);
+}
+function saveCard(k){
+  const L=LEADS[k], e=ENDINGS[k];
+  const c=document.createElement('canvas'); c.width=750; c.height=1000;
+  const x=c.getContext('2d');
+  x.fillStyle="#fffdf7"; x.fillRect(0,0,750,1000);
+  x.fillStyle=L.hex; x.fillRect(0,0,750,300);
+  x.fillStyle="#ffffff"; x.textAlign="center";
+  x.font="700 52px 'Noto Serif SC',serif";
+  x.fillText("《"+e.title+"》",375,150);
+  x.font="30px 'Noto Serif SC',serif";
+  x.fillText(S.name+" 的开学第一周",375,215);
+  x.fillStyle="#2b2620";
+  x.font="38px 'Noto Serif SC',serif";
+  wrapText(x,L.quote,375,430,620,56);
+  x.font="28px 'Noto Serif SC',serif"; x.fillStyle="#5a5245";
+  x.fillText(k==="solo"?"心动值 ♥ ——":"心动值 ♥ "+S.score[k],375,720);
+  x.fillStyle="#b8892e"; x.font="34px 'Noto Serif SC',serif";
+  x.fillText("“"+S.lastLine+"”",375,800);
+  x.fillStyle="#5a5245"; x.font="24px 'Noto Serif SC',serif";
+  x.fillText("心动三选一：开学篇",375,920);
+  const a=document.createElement('a');
+  a.download="心动三选一-结局卡-"+e.title+".png";
+  a.href=c.toDataURL("image/png"); a.click();
+}
+function wrapText(x,text,cx,y,maxW,lh){
+  const chars=text.split(""); let line="",yy=y;
+  for(const ch of chars){
+    if(x.measureText(line+ch).width>maxW){x.fillText(line,cx,yy); line=ch; yy+=lh;}
+    else line+=ch;
+  }
+  x.fillText(line,cx,yy);
+}
+renderStart();
+</script>
+</body>
+</html>
